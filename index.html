@@ -1,1 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --page-bg-1: #16171a;
+    --page-bg-2: #0c0d0f;
+    --case-1: #eeece6;
+    --case-2: #d8d5cb;
+    --case-edge: #b9b6ab;
+    --display-bg: #f3f1ea;
+    --display-ink: #1c1c1a;
+    --display-ink-dim: #9c988c;
+    --accent: #ff5a1f;
+    --accent-dark: #c94512;
+    --key-num-1: #fbfaf7;
+    --key-num-2: #e9e7e0;
+    --key-fn-1: #3a3a3a;
+    --key-fn-2: #232323;
+    --key-fn-text: #f1efe9;
+    --key-num-text: #232320;
+    --shadow-deep: rgba(0,0,0,0.55);
+  }
 
+  *{ box-sizing: border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 40px 20px;
+    background:
+      radial-gradient(circle at 30% 20%, #22242a 0%, transparent 55%),
+      radial-gradient(circle at 75% 80%, #1b1c20 0%, transparent 50%),
+      linear-gradient(180deg, var(--page-bg-1), var(--page-bg-2));
+    font-family: 'Manrope', sans-serif;
+  }
+
+  .brand-row{
+    position: fixed;
+    top: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #6b6c70;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .calc{
+    width: 340px;
+    max-width: 92vw;
+    padding: 22px;
+    border-radius: 28px;
+    background: linear-gradient(155deg, var(--case-1) 0%, var(--case-2) 100%);
+    box-shadow:
+      0 30px 60px -15px var(--shadow-deep),
+      0 8px 20px -6px rgba(0,0,0,0.4),
+      inset 0 1px 0 rgba(255,255,255,0.6),
+      inset 0 -2px 3px rgba(0,0,0,0.08);
+    position: relative;
+  }
+
+  .calc::before{
+    content:"";
+    position:absolute;
+    top:10px; left:10px; right:10px; bottom:10px;
+    border-radius: 22px;
+    border: 1px solid rgba(255,255,255,0.35);
+    pointer-events:none;
+  }
+
+  .top-bar{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    padding: 2px 6px 14px;
+  }
+
+  .top-bar .dot{
+    width:9px; height:9px; border-radius:50%;
+    background: var(--accent);
+    box-shadow: 0 0 6px rgba(255,90,31,0.6);
+  }
+
+  .top-bar .label{
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    color: #8a877c;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .screen{
+    background: var(--display-bg);
+    border-radius: 16px;
+    padding: 22px 18px 16px;
+    margin-bottom: 16px;
+    box-shadow:
+      inset 0 2px 6px rgba(0,0,0,0.18),
+      inset 0 -1px 0 rgba(255,255,255,0.5);
+    position: relative;
+    overflow: hidden;
+    min-height: 96px;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    gap: 6px;
+  }
+
+  .screen::after{
+    content:"";
+    position:absolute;
+    top:0; left:0; right:0; height:40%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.35), transparent);
+    pointer-events:none;
+  }
+
+  .screen .history{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--display-ink-dim);
+    text-align: right;
+    min-height: 18px;
+    letter-spacing: 0.5px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .screen .current{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 40px;
+    font-weight: 500;
+    color: var(--display-ink);
+    text-align: right;
+    line-height: 1.1;
+    letter-spacing: 1px;
+    overflow-x: auto;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .keys{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  button.key{
+    border:none;
+    outline:none;
+    cursor:pointer;
+    font-family:'Manrope', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    height: 58px;
+    border-radius: 14px;
+    position: relative;
+    transition: transform 0.06s ease, box-shadow 0.06s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button.key:active{
+    transform: translateY(2px) scale(0.98);
+  }
+
+  .key-num{
+    background: linear-gradient(180deg, var(--key-num-1), var(--key-num-2));
+    color: var(--key-num-text);
+    box-shadow:
+      0 3px 0 var(--case-edge),
+      0 6px 10px rgba(0,0,0,0.18);
+  }
+  .key-num:active{
+    box-shadow: 0 1px 0 var(--case-edge), 0 2px 4px rgba(0,0,0,0.15);
+  }
+
+  .key-fn{
+    background: linear-gradient(180deg, var(--key-fn-1), var(--key-fn-2));
+    color: var(--key-fn-text);
+    box-shadow:
+      0 3px 0 #111,
+      0 6px 10px rgba(0,0,0,0.3);
+    font-size: 16px;
+  }
+  .key-fn:active{
+    box-shadow: 0 1px 0 #111, 0 2px 4px rgba(0,0,0,0.25);
+  }
+
+  .key-accent{
+    background: linear-gradient(180deg, var(--accent), var(--accent-dark));
+    color: #fff;
+    box-shadow:
+      0 3px 0 #8a2f0b,
+      0 6px 12px rgba(255,90,31,0.35);
+    grid-column: span 2;
+  }
+  .key-accent:active{
+    box-shadow: 0 1px 0 #8a2f0b, 0 2px 6px rgba(255,90,31,0.3);
+  }
+
+  .key-zero{
+    grid-column: span 2;
+  }
+
+  .footer-tag{
+    text-align:center;
+    margin-top: 16px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #86837a;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  @media (max-width:380px){
+    .screen .current{ font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="brand-row">Calculadora</div>
+
+<div class="calc">
+  <div class="top-bar">
+    <span class="dot" aria-hidden="true"></span>
+    <span class="label">Modelo 01</span>
+  </div>
+
+  <div class="screen">
+    <div class="history" id="history">&nbsp;</div>
+    <div class="current" id="display">0</div>
+  </div>
+
+  <div class="keys">
+    <button class="key key-fn" data-action="clear">AC</button>
+    <button class="key key-fn" data-action="sign">+/-</button>
+    <button class="key key-fn" data-action="percent">%</button>
+    <button class="key key-fn" data-action="divide">÷</button>
+
+    <button class="key key-num" data-num="7">7</button>
+    <button class="key key-num" data-num="8">8</button>
+    <button class="key key-num" data-num="9">9</button>
+    <button class="key key-fn" data-action="multiply">×</button>
+
+    <button class="key key-num" data-num="4">4</button>
+    <button class="key key-num" data-num="5">5</button>
+    <button class="key key-num" data-num="6">6</button>
+    <button class="key key-fn" data-action="subtract">−</button>
+
+    <button class="key key-num" data-num="1">1</button>
+    <button class="key key-num" data-num="2">2</button>
+    <button class="key key-num" data-num="3">3</button>
+    <button class="key key-fn" data-action="add">+</button>
+
+    <button class="key key-num key-zero" data-num="0">0</button>
+    <button class="key key-num" data-action="decimal">,</button>
+    <button class="key key-accent" data-action="equals">=</button>
+  </div>
+
+  <div class="footer-tag">Diseño de escritorio</div>
+</div>
+
+<script>
+(function(){
+  const displayEl = document.getElementById('display');
+  const historyEl = document.getElementById('history');
+
+  let current = "0";
+  let previous = null;
+  let operator = null;
+  let justEvaluated = false;
+  const MAX_DIGITS = 11;
+
+  function formatNumber(numStr){
+    if(numStr === "Error") return numStr;
+    let neg = numStr.startsWith("-");
+    let n = neg ? numStr.slice(1) : numStr;
+    let [intPart, decPart] = n.split(",");
+    intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    let result = intPart + (decPart !== undefined ? "," + decPart : "");
+    return (neg ? "-" : "") + result;
+  }
+
+  function updateDisplay(){
+    displayEl.textContent = formatNumber(current);
+    if(operator && previous !== null){
+      const opSymbol = {add:"+", subtract:"−", multiply:"×", divide:"÷"}[operator];
+      historyEl.textContent = formatNumber(previous) + " " + opSymbol;
+    } else {
+      historyEl.textContent = "\u00A0";
+    }
+  }
+
+  function inputDigit(d){
+    if(justEvaluated){
+      current = "0";
+      previous = null;
+      operator = null;
+      justEvaluated = false;
+    }
+    if(current.replace("-","").replace(",","").length >= MAX_DIGITS) return;
+    if(current === "0"){
+      current = d;
+    } else {
+      current += d;
+    }
+  }
+
+  function inputDecimal(){
+    if(justEvaluated){
+      current = "0";
+      previous = null;
+      operator = null;
+      justEvaluated = false;
+    }
+    if(!current.includes(",")){
+      current += ",";
+    }
+  }
+
+  function toNumber(str){
+    return parseFloat(str.replace(",", "."));
+  }
+
+  function fromNumber(num){
+    if(!isFinite(num)) return "Error";
+    let rounded = Math.round((num + Number.EPSILON) * 1e10) / 1e10;
+    let str = rounded.toString().replace(".", ",");
+    if(str.replace("-","").replace(",","").length > MAX_DIGITS){
+      str = rounded.toPrecision(8).replace(/\.?0+$/,"").replace(".", ",");
+    }
+    return str;
+  }
+
+  function compute(a, b, op){
+    switch(op){
+      case "add": return a + b;
+      case "subtract": return a - b;
+      case "multiply": return a * b;
+      case "divide": return b === 0 ? NaN : a / b;
+      default: return b;
+    }
+  }
+
+  function setOperator(op){
+    if(operator && previous !== null && !justEvaluated){
+      const result = compute(toNumber(previous), toNumber(current), operator);
+      previous = fromNumber(result);
+      current = previous;
+    } else {
+      previous = current;
+    }
+    operator = op;
+    justEvaluated = false;
+    current = "0";
+  }
+
+  function equals(){
+    if(operator === null || previous === null) return;
+    const result = compute(toNumber(previous), toNumber(current), operator);
+    current = fromNumber(result);
+    previous = null;
+    operator = null;
+    justEvaluated = true;
+  }
+
+  function clearAll(){
+    current = "0";
+    previous = null;
+    operator = null;
+    justEvaluated = false;
+  }
+
+  function toggleSign(){
+    if(current === "0") return;
+    current = current.startsWith("-") ? current.slice(1) : "-" + current;
+  }
+
+  function percent(){
+    const num = toNumber(current) / 100;
+    current = fromNumber(num);
+  }
+
+  document.querySelectorAll('[data-num]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = btn.getAttribute('data-num');
+      if(btn.getAttribute('data-action') === 'decimal'){
+        inputDecimal();
+      } else {
+        inputDigit(val);
+      }
+      updateDisplay();
+    });
+  });
+
+  document.querySelectorAll('[data-action]').forEach(btn => {
+    const action = btn.getAttribute('data-action');
+    if(['add','subtract','multiply','divide','equals','clear','sign','percent'].includes(action)){
+      btn.addEventListener('click', () => {
+        switch(action){
+          case 'add': case 'subtract': case 'multiply': case 'divide':
+            setOperator(action); break;
+          case 'equals': equals(); break;
+          case 'clear': clearAll(); break;
+          case 'sign': toggleSign(); break;
+          case 'percent': percent(); break;
+        }
+        updateDisplay();
+      });
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if(e.key >= '0' && e.key <= '9'){ inputDigit(e.key); updateDisplay(); }
+    else if(e.key === '.' || e.key === ','){ inputDecimal(); updateDisplay(); }
+    else if(e.key === '+'){ setOperator('add'); updateDisplay(); }
+    else if(e.key === '-'){ setOperator('subtract'); updateDisplay(); }
+    else if(e.key === '*'){ setOperator('multiply'); updateDisplay(); }
+    else if(e.key === '/'){ e.preventDefault(); setOperator('divide'); updateDisplay(); }
+    else if(e.key === 'Enter' || e.key === '='){ equals(); updateDisplay(); }
+    else if(e.key === 'Escape'){ clearAll(); updateDisplay(); }
+    else if(e.key === '%'){ percent(); updateDisplay(); }
+  });
+
+  updateDisplay();
+})();
+</script>
+
+</body>
+</html>
